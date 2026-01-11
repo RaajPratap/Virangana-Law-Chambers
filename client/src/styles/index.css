@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply font-body text-text bg-background antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading text-primary;
+  }
+}
+
+@layer components {
+  .container-custom {
+    @apply max-w-6xl mx-auto px-6;
+  }
+
+  .section-padding {
+    @apply py-24 md:py-32;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-primary text-white font-semibold rounded-lg transition-all duration-200 hover:bg-primary-light hover:shadow-md;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 border-2 border-primary text-primary font-semibold rounded-lg transition-all duration-200 hover:bg-primary hover:text-white;
+  }
+
+  .card {
+    @apply bg-white border border-border rounded-xl p-6;
+  }
+
+  .input-field {
+    @apply w-full h-12 px-4 border border-border rounded-lg font-body transition-all duration-200 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none;
+  }
+}
+
+.stagger-item {
+  opacity: 1 !important;
+}

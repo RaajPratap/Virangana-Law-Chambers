@@ -1,7 +1,7 @@
 {
-  "name": "jhansi-law-associates-server",
+  "name": "virangana-law-chambers-server",
   "version": "1.0.0",
-  "description": "Backend API for Jhansi Law Associates",
+  "description": "Backend API for Virangana Law Chambers (VLC)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

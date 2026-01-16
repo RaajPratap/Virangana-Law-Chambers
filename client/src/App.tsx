@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/ui/Navbar';
+import { Footer } from './components/ui/Footer';
 import { Hero } from './components/sections/Hero';
 import { PracticeAreas } from './components/sections/PracticeAreas';
 import { CaseResults } from './components/sections/CaseResults';
@@ -8,7 +9,6 @@ import { Team } from './components/sections/Team';
 import { Testimonials } from './components/sections/Testimonials';
 import { FAQ } from './components/sections/FAQ';
 import { Contact } from './components/sections/Contact';
-import { Footer } from './components/ui/Footer';
 import { MyQueries } from './pages/MyQueries';
 
 function HomePage() {

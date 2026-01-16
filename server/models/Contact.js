@@ -18,7 +18,7 @@ const contactSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Phone number is required'],
     trim: true,
-    match: [^[0-9\s\-\+\(\)]{10,20}$, 'Please enter a valid phone number']
+    match: [/^[0-9\s\-\+\(\)]{10,20}$/, 'Please enter a valid phone number']
   },
   message: {
     type: String,

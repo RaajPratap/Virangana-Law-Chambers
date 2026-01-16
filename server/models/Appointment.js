@@ -18,7 +18,7 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Phone number is required'],
     trim: true,
-    match: [^[0-9\s\-\+\(\)]{10,20}$, 'Please enter a valid phone number']
+    match: [/^[0-9\s\-\+\(\)]{10,20}$/, 'Please enter a valid phone number']
   },
   date: {
     type: Date,
@@ -36,7 +36,7 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Time is required'],
     trim: true,
-    match: [^([0-9]{1,2}):([0-9]{2})\s?(AM|PM|am|pm)?$, 'Please enter time in HH:MM or HH:MM AM/PM format']
+    match: [/^([0-9]{1,2}):([0-9]{2})\s?(AM|PM|am|pm)?$/, 'Please enter time in HH:MM or HH:MM AM/PM format']
   },
   practiceArea: {
     type: String,

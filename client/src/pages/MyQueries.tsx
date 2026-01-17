@@ -31,7 +31,7 @@ export const MyQueries: React.FC = () => {
     if (savedQueries.length > 0 && savedEmail) {
       fetchQueries();
     }
-  }, []);
+  }, [savedQueries, savedEmail]);
 
   const fetchQueries = async () => {
     setLoading(true);

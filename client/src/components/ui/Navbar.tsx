@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, Scale, MessageSquare } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../store/hooks';
 import { selectHasQueries, selectQueryCount } from '../../store/queriesSlice';
 
@@ -18,6 +19,7 @@ export const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const hasQueries = useAppSelector(selectHasQueries);
   const queryCount = useAppSelector(selectQueryCount);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -82,8 +84,8 @@ export const Navbar: React.FC = () => {
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-3">
             {hasQueries && (
-              <a
-                href="#my-queries"
+              <button
+                onClick={() => navigate('/my-queries')}
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
               >
                 <MessageSquare className="w-4 h-4" />
@@ -93,7 +95,7 @@ export const Navbar: React.FC = () => {
                     {queryCount}
                   </span>
                 )}
-              </a>
+              </button>
             )}
             <a
               href="#contact"
@@ -107,8 +109,8 @@ export const Navbar: React.FC = () => {
           {/* Mobile Menu Button */}
           <div className="lg:hidden flex items-center gap-3">
             {hasQueries && (
-              <a
-                href="#my-queries"
+              <button
+                onClick={() => navigate('/my-queries')}
                 className="flex items-center gap-1 px-3 py-2 bg-primary/10 text-primary rounded-lg text-sm"
               >
                 <MessageSquare className="w-4 h-4" />
@@ -117,7 +119,7 @@ export const Navbar: React.FC = () => {
                     {queryCount}
                   </span>
                 )}
-              </a>
+              </button>
             )}
             <button
               onClick={() => setIsOpen(!isOpen)}

@@ -1,4 +1,5 @@
 import { Scale, MapPin, Phone, Mail, Facebook, Twitter, Linkedin, ArrowUp, MessageSquare, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../../store/hooks';
 import { selectHasQueries, selectQueryCount } from '../../store/queriesSlice';
 import config from '../../utils/config';
@@ -25,12 +26,13 @@ const legalLinks = [
   { label: 'Privacy Policy', href: '#' },
   { label: 'Terms of Service', href: '#' },
   { label: 'Disclaimer', href: '#' },
-  { label: 'Client Portal', href: '#my-queries' }
+  { label: 'Client Portal', href: '/my-queries', isRoute: true }
 ];
 
 export const Footer: React.FC = () => {
   const hasQueries = useAppSelector(selectHasQueries);
   const queryCount = useAppSelector(selectQueryCount);
+  const navigate = useNavigate();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -164,10 +166,9 @@ export const Footer: React.FC = () => {
             {/* My Queries Button (Conditional) */}
             {hasQueries && (
               <div className="mt-4 pt-4 border-t border-white/10">
-                <a
-                  href="#my-queries"
-                  onClick={(e) => { e.preventDefault(); handleLinkClick('#my-queries'); }}
-                  className="flex items-center justify-between px-4 py-3 bg-white/10 rounded-lg hover:bg-white/20 transition-colors"
+                <button
+                  onClick={() => navigate('/my-queries')}
+                  className="w-full flex items-center justify-between px-4 py-3 bg-white/10 rounded-lg hover:bg-white/20 transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     <MessageSquare className="w-4 h-4 text-accent" />
@@ -178,7 +179,7 @@ export const Footer: React.FC = () => {
                       {queryCount}
                     </span>
                   )}
-                </a>
+                </button>
               </div>
             )}
           </div>
@@ -198,12 +199,15 @@ export const Footer: React.FC = () => {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => { 
-                    if (link.href.startsWith('#')) {
+                    if (link.isRoute) {
+                      e.preventDefault(); 
+                      navigate(link.href);
+                    } else if (link.href.startsWith('#')) {
                       e.preventDefault(); 
                       handleLinkClick(link.href); 
                     }
                   }}
-                  className="text-white/50 hover:text-accent transition-colors flex items-center gap-1"
+                  className="text-white/50 hover:text-accent transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   {link.label}
                   {link.label === 'Client Portal' && <ExternalLink className="w-3 h-3" />}

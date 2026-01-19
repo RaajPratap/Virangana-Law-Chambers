@@ -83,11 +83,13 @@ export const Contact: React.FC = () => {
     // Simulate API call delay
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    // Save to Redux store
+    // Save to Redux store with unique ID and timestamp
     dispatch(addQuery({
+      id: Date.now().toString(),
       email: formData.email,
       name: formData.name,
-      practiceArea: formData.practiceArea
+      practiceArea: formData.practiceArea,
+      submittedAt: new Date().toISOString()
     }));
     
     setIsSubmitting(false);

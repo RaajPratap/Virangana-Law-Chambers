@@ -81,10 +81,6 @@ export const Contact: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      // DEBUG: Log the form data being sent
-      console.log('DEBUG Contact: Submitting form data:', formData);
-      
-      // Actually send data to the backend API
       const response = await fetch(`${config.apiUrl}/contact`, {
         method: 'POST',
         headers: {
@@ -99,23 +95,16 @@ export const Contact: React.FC = () => {
         }),
       });
       
-      console.log('DEBUG Contact: API response status:', response.status);
-      
       const data = await response.json();
-      console.log('DEBUG Contact: API response data:', data);
       
       if (response.ok && data.success) {
-        // Save to Redux store with the MongoDB _id from the API response
-        // This ensures the ID in Redux matches the database _id
         dispatch(addQuery({
-          id: data.data?._id || data.data?.id || Date.now().toString(), // Use MongoDB _id if available
+          id: data.data?._id || data.data?.id || Date.now().toString(),
           email: formData.email,
           name: formData.name,
           practiceArea: formData.practiceArea,
           submittedAt: new Date().toISOString()
         }));
-        
-        console.log('DEBUG Contact: Query saved to Redux with ID:', data.data?._id || data.data?.id);
         
         setIsSubmitted(true);
         
@@ -131,11 +120,9 @@ export const Contact: React.FC = () => {
           setIsSubmitted(false);
         }, 3000);
       } else {
-        console.error('DEBUG Contact: API error:', data.message);
         setErrors({ message: data.message || 'Failed to submit query. Please try again.' });
       }
     } catch (err) {
-      console.error('DEBUG Contact: Submit error:', err);
       setErrors({ message: 'Network error. Please check your connection and try again.' });
     } finally {
       setIsSubmitting(false);

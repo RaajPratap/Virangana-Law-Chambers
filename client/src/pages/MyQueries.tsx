@@ -1,30 +1,26 @@
-/**
- * DEBUG AND FIX SUMMARY (2026-01-31):
- * 
- * ROOT CAUSE: The Contact form was never actually submitting to the backend API.
- * It only saved to Redux/localStorage with client-generated UUIDs. When MyQueries
- * fetched from the API, no data was returned because nothing was ever saved to MongoDB.
- * 
- * FIXES APPLIED:
- * 1. Contact.tsx: Now actually POSTs to the backend API at /contact
- * 2. queriesSlice.ts: Modified addQuery to accept MongoDB _id from API response
- * 3. MyQueries.tsx: Added comprehensive debugging logs + temporary fix to show all queries
- * 
- * ID SYNCHRONIZATION:
- * - Redux now stores the MongoDB _id from the API response instead of generating a random UUID
- * - This ensures IDs match between Redux and the database
- * - MyQueries filtering will now work correctly
- * 
- * TODO: Remove console.log statements after debugging is complete
- */
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Calendar, MessageSquare, RefreshCw, User, Tag } from 'lucide-react';
+import { 
+  ArrowLeft, 
+  Mail, 
+  Phone, 
+  Calendar, 
+  MessageSquare, 
+  RefreshCw, 
+  User, 
+  Tag,
+  Search,
+  Filter,
+  ChevronDown,
+  Inbox,
+  Clock,
+  CheckCircle2,
+  XCircle
+} from 'lucide-react';
 import { AnimatedSection } from '../components/animations/AnimatedSection';
 import { config } from '../utils/config';
-import { useAppSelector, useAppDispatch } from '../store/hooks';
-import { selectUserQueries, selectCurrentEmail, clearQueries, setCurrentEmail } from '../store/queriesSlice';
+import { useAppSelector } from '../store/hooks';
+import { selectUserQueries, selectCurrentEmail } from '../store/queriesSlice';
 
 interface ContactQuery {
   _id: string;
@@ -38,295 +34,452 @@ interface ContactQuery {
   adminReply?: string;
 }
 
+type SortOption = 'newest' | 'oldest' | 'status';
+type StatusFilter = 'all' | 'new' | 'in-progress' | 'contacted' | 'closed';
+
+const QueryCardSkeleton = () => (
+  <div className="bg-white rounded-xl border border-border overflow-hidden animate-pulse">
+    <div className="h-12 bg-gray-100 border-b" />
+    <div className="p-6 space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="h-10 bg-gray-100 rounded-lg" />
+        <div className="h-10 bg-gray-100 rounded-lg" />
+      </div>
+      <div className="h-20 bg-gray-100 rounded-lg" />
+    </div>
+  </div>
+);
+
+const EmptyState = ({ onNavigate }: { onNavigate: () => void }) => (
+  <div className="flex flex-col items-center justify-center py-16 px-4">
+    <div className="w-24 h-24 bg-surface rounded-full flex items-center justify-center mb-6">
+      <Inbox className="w-12 h-12 text-text-secondary/50" />
+    </div>
+    <h3 className="font-heading text-xl font-semibold text-primary mb-2">
+      No Queries Found
+    </h3>
+    <p className="text-text-secondary text-center max-w-md mb-8">
+      You haven&apos;t submitted any consultation requests yet. Get in touch with us to discuss your legal matter.
+    </p>
+    <button onClick={onNavigate} className="btn-primary">
+      Submit a Query
+    </button>
+  </div>
+);
+
 export const MyQueries: React.FC = () => {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
   const savedQueries = useAppSelector(selectUserQueries);
   const savedEmail = useAppSelector(selectCurrentEmail);
   
   const [queries, setQueries] = useState<ContactQuery[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [showDebug, setShowDebug] = useState(false);
-
-  // DEBUG: Log Redux state on component mount and updates
-  useEffect(() => {
-    console.log('=== DEBUG: MyQueries Component ===');
-    console.log('DEBUG: savedQueries from Redux:', savedQueries);
-    console.log('DEBUG: savedQueries.length:', savedQueries.length);
-    console.log('DEBUG: savedEmail from Redux:', savedEmail);
-    console.log('DEBUG: savedQueries IDs:', savedQueries.map(q => ({ id: q.id, email: q.email })));
-  }, [savedQueries, savedEmail]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
-    console.log('DEBUG: Triggering fetchQueries - savedQueries.length:', savedQueries.length, 'savedEmail:', savedEmail);
     if (savedQueries.length > 0 && savedEmail) {
       fetchQueries();
-    } else {
-      console.log('DEBUG: Skipping fetch - condition not met:', { 
-        hasQueries: savedQueries.length > 0, 
-        hasEmail: !!savedEmail 
-      });
     }
   }, [savedQueries, savedEmail]);
 
   const fetchQueries = async () => {
-    console.log('DEBUG: fetchQueries called');
     setLoading(true);
+    setError('');
     try {
-      const url = `${config.apiUrl}/contact/my-queries?email=${encodeURIComponent(savedEmail || '')}`;
-      console.log('DEBUG: Fetching from URL:', url);
-      
+      const url = \`\${config.apiUrl}/contact/my-queries?email=\${encodeURIComponent(savedEmail || '')}\`;
       const response = await fetch(url);
-      console.log('DEBUG: Response status:', response.status);
-      
       const data = await response.json();
-      console.log('DEBUG: API response data:', data);
-      console.log('DEBUG: API response data.data:', data.data);
-      console.log('DEBUG: API response data.data length:', data.data?.length);
       
       if (response.ok) {
-        const savedIds = savedQueries.map(q => q.id);
-        console.log('DEBUG: savedIds from Redux (client-side IDs):', savedIds);
-        console.log('DEBUG: API returned _ids (MongoDB ObjectIds):', data.data.map((q: ContactQuery) => q._id));
-        
-        // CRITICAL DEBUG: Check for ID mismatch
-        // The issue: Redux stores queries with client-generated UUIDs (crypto.randomUUID())
-        // But API returns MongoDB _id (different format like 507f1f77bcf86cd799439011)
-        // These will NEVER match!
-        const apiIds = data.data.map((q: ContactQuery) => q._id);
-        const matchingIds = savedIds.filter(id => apiIds.includes(id));
-        console.log('DEBUG CRITICAL: Matching IDs between Redux and API:', matchingIds);
-        console.log('DEBUG CRITICAL: Number of matches:', matchingIds.length);
-        console.log('DEBUG CRITICAL: ID mismatch explanation:');
-        console.log('  - Redux query IDs are client-generated UUIDs (e.g., "550e8400-e29b-41d4-a716-446655440000")');
-        console.log('  - MongoDB returns _id as ObjectIds (e.g., "507f1f77bcf86cd799439011")');
-        console.log('  - These are completely different ID formats and will never match!');
-        
-        const filteredQueries = data.data.filter((q: ContactQuery) => {
-          const isMatch = savedIds.includes(q._id);
-          console.log(`DEBUG: Checking if _id ${q._id} is in savedIds:`, isMatch);
-          return isMatch;
-        });
-        
-        console.log('DEBUG: filteredQueries result:', filteredQueries);
-        console.log('DEBUG: filteredQueries length:', filteredQueries.length);
-        
-        // TEMPORARY FIX: Show all queries for this email instead of filtering by ID
-        // This will work because the API already filters by email
-        console.log('DEBUG: RECOMMENDATION - Bypass ID filtering, show all queries for this email');
-        console.log('DEBUG: Setting queries to all API results:', data.data);
         setQueries(data.data);
       } else {
-        console.error('DEBUG: API error:', data.message);
         setError(data.message || 'Failed to fetch queries');
       }
     } catch (err) {
-      console.error('DEBUG: Fetch error:', err);
-      setError('Unable to connect to server');
+      setError('Unable to connect to server. Please try again later.');
     } finally {
       setLoading(false);
-      console.log('DEBUG: fetchQueries completed');
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const filteredAndSortedQueries = useMemo(() => {
+    let result = [...queries];
+
+    // Apply search filter
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+      result = result.filter(q => 
+        q.name.toLowerCase().includes(term) ||
+        q.message.toLowerCase().includes(term) ||
+        (q.practiceArea && q.practiceArea.toLowerCase().includes(term))
+      );
+    }
+
+    // Apply status filter
+    if (statusFilter !== 'all') {
+      result = result.filter(q => q.status === statusFilter);
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'oldest':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'status':
+          const statusOrder = { 'new': 0, 'in-progress': 1, 'contacted': 2, 'closed': 3 };
+          return statusOrder[a.status] - statusOrder[b.status];
+        default:
+          return 0;
+      }
+    });
+
+    return result;
+  }, [queries, searchTerm, sortBy, statusFilter]);
+
+  const getStatusConfig = (status: string) => {
     switch (status) {
-      case 'new': return 'bg-blue-100 text-blue-800';
-      case 'in-progress': return 'bg-yellow-100 text-yellow-800';
-      case 'contacted': return 'bg-green-100 text-green-800';
-      case 'closed': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'new':
+        return { 
+          color: 'bg-blue-50 text-blue-700 border-blue-200', 
+          icon: Clock,
+          label: 'New'
+        };
+      case 'in-progress':
+        return { 
+          color: 'bg-amber-50 text-amber-700 border-amber-200', 
+          icon: RefreshCw,
+          label: 'In Progress'
+        };
+      case 'contacted':
+        return { 
+          color: 'bg-green-50 text-green-700 border-green-200', 
+          icon: CheckCircle2,
+          label: 'Contacted'
+        };
+      case 'closed':
+        return { 
+          color: 'bg-gray-50 text-gray-700 border-gray-200', 
+          icon: XCircle,
+          label: 'Closed'
+        };
+      default:
+        return { 
+          color: 'bg-gray-50 text-gray-700 border-gray-200', 
+          icon: Clock,
+          label: status
+        };
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) {
+      return 'Today';
+    } else if (diffDays === 1) {
+      return 'Yesterday';
+    } else if (diffDays < 7) {
+      return \`\${diffDays} days ago\`;
+    } else {
+      return date.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
   };
 
-  // DEBUG: Helper to clear localStorage and Redux state
-  const handleClearAllData = () => {
-    console.log('DEBUG: Clearing all queries and email from Redux and localStorage');
-    dispatch(clearQueries());
-    dispatch(setCurrentEmail(null));
-    localStorage.removeItem('jhansiLawQueries');
-    localStorage.removeItem('jhansiLawCurrentEmail');
-    console.log('DEBUG: All data cleared. Page will reload.');
-    window.location.reload();
+  const getQueryStats = () => {
+    const total = queries.length;
+    const newCount = queries.filter(q => q.status === 'new').length;
+    const inProgress = queries.filter(q => q.status === 'in-progress').length;
+    const contacted = queries.filter(q => q.status === 'contacted').length;
+    return { total, new: newCount, inProgress, contacted };
   };
 
-  // DEBUG: Helper to inspect localStorage
-  const inspectLocalStorage = () => {
-    const queries = localStorage.getItem('jhansiLawQueries');
-    const email = localStorage.getItem('jhansiLawCurrentEmail');
-    console.log('DEBUG: localStorage inspection:');
-    console.log('  jhansiLawQueries:', queries ? JSON.parse(queries) : 'null');
-    console.log('  jhansiLawCurrentEmail:', email);
-    alert(`LocalStorage:\nQueries: ${queries ? JSON.stringify(JSON.parse(queries), null, 2).substring(0, 200) + '...' : 'none'}\nEmail: ${email || 'none'}`);
-  };
+  const stats = getQueryStats();
 
   if (savedQueries.length === 0) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center">
-        <div className="text-center p-8">
-          <MessageSquare className="w-16 h-16 text-border mx-auto mb-4" />
-          <h2 className="font-heading text-2xl font-semibold text-primary mb-2">No Queries Found</h2>
-          <p className="text-text-secondary mb-6">You haven't submitted any consultation requests yet.</p>
-          <button onClick={() => navigate('/')} className="btn-primary">
-            Go to Home
-          </button>
-        </div>
+      <div className="min-h-screen bg-surface">
+        <header className="bg-white border-b border-border sticky top-0 z-50">
+          <div className="container-custom py-4">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => navigate('/')} 
+                className="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                <span className="hidden sm:inline">Back</span>
+              </button>
+              <h1 className="font-heading text-xl font-semibold text-primary">My Queries</h1>
+            </div>
+          </div>
+        </header>
+        <main className="container-custom py-8">
+          <EmptyState onNavigate={() => navigate('/#contact')} />
+        </main>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-surface">
+      {/* Header */}
       <header className="bg-white border-b border-border sticky top-0 z-50">
         <div className="container-custom py-4">
-          <div className="flex items-center justify-between">
-            <button onClick={() => navigate('/')} className="flex items-center gap-2 text-text-secondary hover:text-primary">
-              <ArrowLeft className="w-5 h-5" />
-              <span>Back to Home</span>
-            </button>
-            <h1 className="font-heading text-xl font-semibold text-primary">My Queries</h1>
-            <div className="w-24" />
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => navigate('/')} 
+                className="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                <span className="hidden sm:inline">Back to Home</span>
+              </button>
+            </div>
+            <h1 className="font-heading text-xl font-semibold text-primary hidden sm:block">My Queries</h1>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-text-secondary hidden md:block">{savedEmail}</span>
+              <button
+                onClick={fetchQueries}
+                disabled={loading}
+                className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg hover:bg-surface transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={\`w-4 h-4 \${loading ? 'animate-spin' : ''}\`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="section-padding">
-        <div className="container-narrow">
-          <AnimatedSection className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-heading text-2xl font-semibold text-primary">Your Consultation Requests</h2>
-                <p className="text-text-secondary mt-1">Email: {savedEmail}</p>
+      <main className="container-custom py-6 lg:py-8">
+        <div className="max-w-5xl mx-auto">
+          {/* Stats Overview */}
+          <AnimatedSection className="mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+              <div className="bg-white rounded-xl border border-border p-4">
+                <p className="text-sm text-text-secondary mb-1">Total Queries</p>
+                <p className="font-heading text-2xl font-semibold text-primary">{stats.total}</p>
               </div>
-              <button
-                onClick={fetchQueries}
-                disabled={loading}
-                className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-surface transition-colors disabled:opacity-50"
-              >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
+              <div className="bg-white rounded-xl border border-border p-4">
+                <p className="text-sm text-text-secondary mb-1">New</p>
+                <p className="font-heading text-2xl font-semibold text-blue-600">{stats.new}</p>
+              </div>
+              <div className="bg-white rounded-xl border border-border p-4">
+                <p className="text-sm text-text-secondary mb-1">In Progress</p>
+                <p className="font-heading text-2xl font-semibold text-amber-600">{stats.inProgress}</p>
+              </div>
+              <div className="bg-white rounded-xl border border-border p-4">
+                <p className="text-sm text-text-secondary mb-1">Contacted</p>
+                <p className="font-heading text-2xl font-semibold text-green-600">{stats.contacted}</p>
+              </div>
             </div>
           </AnimatedSection>
 
-          {loading && (
-            <div className="text-center py-12">
-              <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto" />
-            </div>
-          )}
+          {/* Search and Filters */}
+          <AnimatedSection delay={0.1} className="mb-6">
+            <div className="bg-white rounded-xl border border-border p-4 space-y-4">
+              {/* Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary" />
+                <input
+                  type="text"
+                  placeholder="Search by name, message, or practice area..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-lg border border-border focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all"
+                />
+              </div>
 
+              {/* Filter Controls */}
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm border border-border rounded-lg hover:bg-surface transition-colors"
+                >
+                  <Filter className="w-4 h-4" />
+                  Filters
+                  <ChevronDown className={\`w-4 h-4 transition-transform \${showFilters ? 'rotate-180' : ''}\`} />
+                </button>
+
+                <div className="flex items-center gap-2 ml-auto">
+                  <span className="text-sm text-text-secondary hidden sm:inline">Sort by:</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="px-3 py-2 text-sm border border-border rounded-lg focus:border-accent outline-none bg-white"
+                  >
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="status">Status</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Expandable Filter Options */}
+              {showFilters && (
+                <div className="pt-3 border-t border-border">
+                  <p className="text-sm font-medium text-primary mb-3">Filter by Status</p>
+                  <div className="flex flex-wrap gap-2">
+                    {(['all', 'new', 'in-progress', 'contacted', 'closed'] as StatusFilter[]).map((status) => (
+                      <button
+                        key={status}
+                        onClick={() => setStatusFilter(status)}
+                        className={\`px-3 py-1.5 text-sm rounded-full transition-colors \${
+                          statusFilter === status
+                            ? 'bg-primary text-white'
+                            : 'bg-surface text-text-secondary hover:bg-border'
+                        }\`}
+                      >
+                        {status === 'all' ? 'All Queries' : status.charAt(0).toUpperCase() + status.slice(1).replace('-', ' ')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </AnimatedSection>
+
+          {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-              <p className="text-red-700">{error}</p>
+            <AnimatedSection className="mb-6">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
+                <XCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <p className="text-red-700">{error}</p>
+              </div>
+            </AnimatedSection>
+          )}
+
+          {/* Loading State */}
+          {loading && (
+            <div className="space-y-4">
+              <QueryCardSkeleton />
+              <QueryCardSkeleton />
+              <QueryCardSkeleton />
             </div>
           )}
 
-          {/* DEBUG PANEL - Remove after debugging */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-medium text-yellow-800">Debug Panel (Temporary)</h3>
-              <button 
-                onClick={() => setShowDebug(!showDebug)}
-                className="text-sm text-yellow-700 underline"
-              >
-                {showDebug ? 'Hide' : 'Show'} Details
-              </button>
-            </div>
-            {showDebug && (
-              <div className="space-y-2 text-sm">
-                <p className="text-yellow-700">
-                  <strong>Redux State:</strong> {savedQueries.length} queries, Email: {savedEmail || 'none'}
-                </p>
-                <p className="text-yellow-700">
-                  <strong>API Results:</strong> {queries.length} queries loaded
-                </p>
-                <div className="flex gap-2 mt-3">
-                  <button 
-                    onClick={inspectLocalStorage}
-                    className="px-3 py-1 bg-yellow-200 text-yellow-800 rounded text-xs hover:bg-yellow-300"
-                  >
-                    Inspect localStorage
-                  </button>
-                  <button 
-                    onClick={handleClearAllData}
-                    className="px-3 py-1 bg-red-200 text-red-800 rounded text-xs hover:bg-red-300"
-                  >
-                    Clear All Data
-                  </button>
-                </div>
-                <p className="text-xs text-yellow-600 mt-2">
-                  Open browser console (F12) to see detailed debug logs
-                </p>
-              </div>
-            )}
-          </div>
+          {/* Query Cards */}
+          {!loading && filteredAndSortedQueries.length > 0 && (
+            <div className="space-y-4">
+              {filteredAndSortedQueries.map((query, index) => {
+                const statusConfig = getStatusConfig(query.status);
+                const StatusIcon = statusConfig.icon;
+                
+                return (
+                  <AnimatedSection key={query._id} delay={index * 0.05}>
+                    <div className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-lg transition-shadow">
+                      {/* Status Header */}
+                      <div className={\`px-4 md:px-6 py-3 border-b \${statusConfig.color} flex items-center justify-between\`}>
+                        <div className="flex items-center gap-2">
+                          <StatusIcon className="w-4 h-4" />
+                          <span className="font-medium text-sm">{statusConfig.label}</span>
+                        </div>
+                        <span className="text-sm opacity-75">{formatDate(query.createdAt)}</span>
+                      </div>
 
-          <div className="space-y-6">
-            {queries.map((query) => (
-              <div key={query._id} className="bg-white rounded-xl border border-border overflow-hidden">
-                <div className={`px-6 py-3 border-b ${getStatusColor(query.status)}`}>
-                  <span className="font-medium text-sm">Status: {query.status.replace('-', ' ').toUpperCase()}</span>
-                </div>
-                <div className="p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div className="flex items-center gap-3">
-                      <User className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="text-xs text-text-secondary">Submitted By</p>
-                        <p className="font-medium">{query.name}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Calendar className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="text-xs text-text-secondary">Submitted On</p>
-                        <p className="font-medium">{formatDate(query.createdAt)}</p>
-                      </div>
-                    </div>
-                    {query.phone && (
-                      <div className="flex items-center gap-3">
-                        <Phone className="w-5 h-5 text-primary" />
-                        <div>
-                          <p className="text-xs text-text-secondary">Phone</p>
-                          <p className="font-medium">{query.phone}</p>
+                      {/* Card Content */}
+                      <div className="p-4 md:p-6">
+                        {/* Info Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center flex-shrink-0">
+                              <User className="w-4 h-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-text-secondary mb-0.5">Submitted By</p>
+                              <p className="font-medium text-sm text-primary">{query.name}</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center flex-shrink-0">
+                              <Mail className="w-4 h-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-text-secondary mb-0.5">Email</p>
+                              <p className="font-medium text-sm text-primary">{query.email}</p>
+                            </div>
+                          </div>
+
+                          {query.phone && (
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center flex-shrink-0">
+                                <Phone className="w-4 h-4 text-primary" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-text-secondary mb-0.5">Phone</p>
+                                <p className="font-medium text-sm text-primary">{query.phone}</p>
+                              </div>
+                            </div>
+                          )}
+
+                          {query.practiceArea && (
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center flex-shrink-0">
+                                <Tag className="w-4 h-4 text-primary" />
+                              </div>
+                              <div>
+                                <p className="text-xs text-text-secondary mb-0.5">Practice Area</p>
+                                <p className="font-medium text-sm text-primary">{query.practiceArea}</p>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
-                    {query.practiceArea && (
-                      <div className="flex items-center gap-3">
-                        <Tag className="w-5 h-5 text-primary" />
-                        <div>
-                          <p className="text-xs text-text-secondary">Practice Area</p>
-                          <p className="font-medium">{query.practiceArea}</p>
+
+                        {/* Message */}
+                        <div className="bg-surface rounded-lg p-4">
+                          <p className="text-xs text-text-secondary mb-2 uppercase tracking-wider">Message</p>
+                          <p className="text-text-secondary text-sm leading-relaxed">{query.message}</p>
                         </div>
+
+                        {/* Admin Reply */}
+                        {query.adminReply && (
+                          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <CheckCircle2 className="w-4 h-4 text-green-600" />
+                              <p className="text-sm font-medium text-green-800">Response from VLC Team</p>
+                            </div>
+                            <p className="text-green-700 text-sm leading-relaxed">{query.adminReply}</p>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className="bg-surface rounded-lg p-4">
-                    <p className="text-xs text-text-secondary mb-2">Message:</p>
-                    <p className="text-text-secondary">{query.message}</p>
-                  </div>
-                  {query.adminReply && (
-                    <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
-                      <p className="text-xs text-green-700 font-medium mb-1">Response from VLC Team:</p>
-                      <p className="text-green-800">{query.adminReply}</p>
                     </div>
-                  )}
-                </div>
+                  </AnimatedSection>
+                );
+              })}
+            </div>
+          )}
+
+          {/* No Results */}
+          {!loading && filteredAndSortedQueries.length === 0 && queries.length > 0 && (
+            <AnimatedSection className="text-center py-12">
+              <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-4">
+                <Search className="w-8 h-8 text-text-secondary/50" />
               </div>
-            ))}
-          </div>
+              <h3 className="font-heading text-lg font-medium text-primary mb-2">No matching queries</h3>
+              <p className="text-text-secondary">Try adjusting your search or filter criteria</p>
+              <button
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('all');
+                }}
+                className="mt-4 text-accent hover:underline text-sm"
+              >
+                Clear all filters
+              </button>
+            </AnimatedSection>
+          )}
         </div>
       </main>
     </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, Filter, ChevronDown, RefreshCw, MessageSquare, Clock, CheckCircle2, XCircle, Inbox } from 'lucide-react';
+import { ArrowLeft, Search, RefreshCw, MessageSquare, Clock, CheckCircle2, XCircle, Inbox } from 'lucide-react';
 import { AnimatedSection } from '../components/animations/AnimatedSection';
 import { config } from '../utils/config';
 import { useAppSelector } from '../store/hooks';
@@ -33,7 +33,6 @@ export const MyQueries: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     if (savedQueries.length > 0 && savedEmail) {
@@ -127,28 +126,18 @@ export const MyQueries: React.FC = () => {
     return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
-  const getQueryStats = () => {
-    const total = queries.length;
-    const newCount = queries.filter(q => q.status === 'new').length;
-    const inProgress = queries.filter(q => q.status === 'in-progress').length;
-    const contacted = queries.filter(q => q.status === 'contacted').length;
-    return { total, new: newCount, inProgress, contacted };
-  };
-
-  const stats = getQueryStats();
-
   if (savedQueries.length === 0) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-4">
-        <div className="text-center max-w-md">
-          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <MessageSquare className="w-10 h-10 text-primary" />
+        <div className="text-center max-w-sm">
+          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <MessageSquare className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="font-heading text-2xl font-semibold text-primary mb-3">No Queries Yet</h2>
-          <p className="text-text-secondary mb-8 leading-relaxed">
-            You haven't submitted any consultation requests yet. Get started by contacting us about your legal matter.
+          <h2 className="font-heading text-xl font-semibold text-primary mb-2">No Queries Yet</h2>
+          <p className="text-text-secondary text-sm mb-6">
+            Submit a consultation request to get started.
           </p>
-          <button onClick={() => navigate('/')} className="btn-primary">
+          <button onClick={() => navigate('/')} className="btn-primary text-sm px-4 py-2">
             Submit a Query
           </button>
         </div>
@@ -160,174 +149,132 @@ export const MyQueries: React.FC = () => {
     <div className="min-h-screen bg-surface">
       <header className="bg-white border-b border-border sticky top-0 z-50">
         <div className="container-custom">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-14">
             <button onClick={() => navigate('/')} className="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors">
-              <ArrowLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">Back</span>
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-sm">Back</span>
             </button>
-            <h1 className="font-heading text-xl font-semibold text-primary">My Queries</h1>
-            <div className="w-20" />
+            <h1 className="font-heading text-lg font-semibold text-primary">My Queries</h1>
+            <div className="w-16" />
           </div>
         </div>
       </header>
 
-      <main className="py-8 md:py-12">
-        <div className="container-narrow max-w-5xl">
-          <AnimatedSection className="mb-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <div className="bg-white rounded-xl p-4 border border-border">
-                <p className="text-sm text-text-secondary mb-1">Total Queries</p>
-                <p className="font-heading text-2xl font-bold text-primary">{stats.total}</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-border">
-                <p className="text-sm text-text-secondary mb-1">New</p>
-                <p className="font-heading text-2xl font-bold text-blue-600">{stats.new}</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-border">
-                <p className="text-sm text-text-secondary mb-1">In Progress</p>
-                <p className="font-heading text-2xl font-bold text-amber-600">{stats.inProgress}</p>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-border">
-                <p className="text-sm text-text-secondary mb-1">Contacted</p>
-                <p className="font-heading text-2xl font-bold text-green-600">{stats.contacted}</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl border border-border p-4 md:p-6">
-              <div className="flex flex-col lg:flex-row gap-4">
+      <main className="py-4 md:py-6">
+        <div className="container-narrow max-w-3xl">
+          <AnimatedSection className="mb-4">
+            <div className="bg-white rounded-lg border border-border p-3 md:p-4">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-secondary" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-secondary" />
                   <input
                     type="text"
-                    placeholder="Search by name, message, or practice area..."
+                    placeholder="Search queries..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
-                
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setShowFilters(!showFilters)}
-                    className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg hover:bg-surface transition-colors"
-                  >
-                    <Filter className="w-4 h-4" />
-                    <span className="hidden sm:inline">Filters</span>
-                    <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-                  </button>
-                  
-                  <button
-                    onClick={fetchQueries}
-                    disabled={loading}
-                    className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg hover:bg-surface transition-colors disabled:opacity-50"
-                  >
-                    <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                    <span className="hidden sm:inline">Refresh</span>
-                  </button>
-                </div>
+                <button
+                  onClick={fetchQueries}
+                  disabled={loading}
+                  className="p-2 border border-border rounded-md hover:bg-surface transition-colors disabled:opacity-50"
+                  title="Refresh"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                </button>
               </div>
-
-              {showFilters && (
-                <div className="mt-4 pt-4 border-t border-border">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm text-text-secondary">Status:</span>
-                    {(['all', 'new', 'in-progress', 'contacted', 'closed'] as StatusFilter[]).map((status) => (
-                      <button
-                        key={status}
-                        onClick={() => setStatusFilter(status)}
-                        className={`px-3 py-1.5 text-sm rounded-full transition-colors ${
-                          statusFilter === status
-                            ? 'bg-primary text-white'
-                            : 'bg-surface text-text-secondary hover:bg-border'
-                        }`}
-                      >
-                        {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1).replace('-', ' ')}
-                      </button>
-                    ))}
-                    
-                    <div className="ml-auto flex items-center gap-2">
-                      <span className="text-sm text-text-secondary">Sort:</span>
-                      <select
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="px-3 py-1.5 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      >
-                        <option value="newest">Newest First</option>
-                        <option value="oldest">Oldest First</option>
-                        <option value="status">By Status</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              )}
+              
+              <div className="flex flex-wrap items-center gap-2">
+                {(['all', 'new', 'in-progress', 'contacted', 'closed'] as StatusFilter[]).map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => setStatusFilter(status)}
+                    className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
+                      statusFilter === status
+                        ? 'bg-primary text-white'
+                        : 'bg-surface text-text-secondary hover:bg-border'
+                    }`}
+                  >
+                    {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1).replace('-', ' ')}
+                  </button>
+                ))}
+                
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="ml-auto px-2 py-1 text-xs border border-border rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
             </div>
           </AnimatedSection>
 
           {loading ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-xl border border-border p-6 animate-pulse">
-                  <div className="h-4 bg-surface rounded w-1/4 mb-4" />
+                <div key={i} className="bg-white rounded-lg border border-border p-4 animate-pulse">
+                  <div className="h-3 bg-surface rounded w-24 mb-3" />
                   <div className="h-3 bg-surface rounded w-3/4 mb-2" />
                   <div className="h-3 bg-surface rounded w-1/2" />
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-              <p className="text-red-700 mb-4">{error}</p>
-              <button onClick={fetchQueries} className="btn-primary">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+              <p className="text-red-700 text-sm mb-3">{error}</p>
+              <button onClick={fetchQueries} className="btn-primary text-sm px-4 py-2">
                 Try Again
               </button>
             </div>
           ) : filteredQueries.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-text-secondary mb-2">No queries match your filters.</p>
+            <div className="text-center py-8">
+              <p className="text-text-secondary text-sm mb-2">No queries found.</p>
               <button 
                 onClick={() => { setSearchTerm(''); setStatusFilter('all'); }}
-                className="text-primary hover:underline"
+                className="text-primary text-sm hover:underline"
               >
                 Clear filters
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {filteredQueries.map((query, index) => {
                 const statusConfig = getStatusConfig(query.status);
                 const StatusIcon = statusConfig.icon;
                 
                 return (
-                  <AnimatedSection key={query._id} delay={index * 0.05}>
-                    <div className="bg-white rounded-xl border border-border overflow-hidden hover:shadow-lg transition-shadow">
-                      <div className={`px-4 md:px-6 py-3 border-b ${statusConfig.color} flex items-center justify-between`}>
-                        <div className="flex items-center gap-2">
-                          <StatusIcon className="w-4 h-4" />
-                          <span className="font-medium text-sm">{statusConfig.label}</span>
+                  <AnimatedSection key={query._id} delay={index * 0.03}>
+                    <div className="bg-white rounded-lg border border-border overflow-hidden hover:shadow-md transition-shadow">
+                      <div className={`px-4 py-2 border-b ${statusConfig.color} flex items-center justify-between`}>
+                        <div className="flex items-center gap-1.5">
+                          <StatusIcon className="w-3.5 h-3.5" />
+                          <span className="font-medium text-xs">{statusConfig.label}</span>
                         </div>
-                        <span className="text-xs opacity-75">{formatDate(query.createdAt)}</span>
+                        <span className="text-xs opacity-70">{formatDate(query.createdAt)}</span>
                       </div>
                       
-                      <div className="p-4 md:p-6">
-                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                      <div className="p-4">
+                        <div className="flex items-start justify-between gap-3 mb-3">
                           <div>
-                            <h3 className="font-heading font-semibold text-primary text-lg">{query.name}</h3>
-                            <p className="text-sm text-text-secondary">{query.email}</p>
-                            {query.phone && <p className="text-sm text-text-secondary">{query.phone}</p>}
+                            <h3 className="font-semibold text-primary text-sm">{query.name}</h3>
+                            <p className="text-xs text-text-secondary">{query.email}</p>
                           </div>
                           {query.practiceArea && (
-                            <span className="inline-flex items-center px-3 py-1 bg-surface rounded-full text-sm text-text-secondary self-start">
+                            <span className="text-xs text-text-secondary bg-surface px-2 py-0.5 rounded">
                               {query.practiceArea}
                             </span>
                           )}
                         </div>
                         
-                        <div className="bg-surface rounded-lg p-4 mb-4">
-                          <p className="text-text-secondary leading-relaxed">{query.message}</p>
-                        </div>
+                        <p className="text-sm text-text-secondary leading-relaxed mb-3">{query.message}</p>
                         
                         {query.adminReply && (
-                          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                            <p className="text-xs text-green-700 font-medium mb-1">Response from Virangana Law Chambers:</p>
+                          <div className="bg-green-50 border border-green-200 rounded-md p-3 mt-2">
+                            <p className="text-xs text-green-700 font-medium mb-1">Response:</p>
                             <p className="text-green-800 text-sm">{query.adminReply}</p>
                           </div>
                         )}

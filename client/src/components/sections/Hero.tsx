@@ -61,7 +61,7 @@ export const Hero: React.FC = () => {
           ref={subtextRef}
           className="text-lg md:text-xl text-text-secondary mb-12 max-w-2xl mx-auto leading-relaxed"
         >
-          Jhansi Law Associates combines traditional legal expertise with modern technology 
+          Virangana Law Chambers combines traditional legal expertise with modern technology 
           to deliver exceptional results for individuals and businesses.
         </p>
         

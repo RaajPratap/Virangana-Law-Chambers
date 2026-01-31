@@ -59,10 +59,10 @@ export const Navbar: React.FC = () => {
             </div>
             <div className="hidden sm:block">
               <p className="font-heading font-semibold text-primary text-sm md:text-base leading-tight">
-                Jhansi Law
+                Virangana Law
               </p>
               <p className="text-[10px] md:text-xs text-text-secondary leading-tight">
-                Associates
+                Chambers
               </p>
             </div>
           </a>

@@ -45,7 +45,7 @@ const testimonials: Testimonial[] = [
     name: 'Kavita Mishra',
     location: 'Jhansi, UP',
     caseType: 'RERA Complaint',
-    testimonial: 'When our builder delayed possession by 3 years, we were hopeless. Jhansi Law Associates filed a RERA complaint and secured compensation of ₹8 lakhs plus interest for our entire group of 25 buyers. Highly professional service.',
+    testimonial: 'When our builder delayed possession by 3 years, we were hopeless. Virangana Law Chambers filed a RERA complaint and secured compensation of ₹8 lakhs plus interest for our entire group of 25 buyers. Highly professional service.',
     rating: 5,
     result: '₹8L+ Compensation',
     date: 'September 2023'

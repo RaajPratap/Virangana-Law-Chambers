@@ -59,8 +59,8 @@ export const Footer: React.FC = () => {
                 <Scale className="w-6 h-6 text-white" />
               </div>
               <div>
-                <p className="font-heading font-semibold text-lg">Jhansi Law</p>
-                <p className="text-xs text-white/60">Associates</p>
+                <p className="font-heading font-semibold text-lg">Virangana Law</p>
+                <p className="text-xs text-white/60">Chambers</p>
               </div>
             </div>
             <p className="text-white/70 text-sm leading-relaxed mb-4">
@@ -192,7 +192,7 @@ export const Footer: React.FC = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm">
               <span className="text-white/50">
-                © {new Date().getFullYear()} Jhansi Law Associates. All rights reserved.
+                © {new Date().getFullYear()} Virangana Law Chambers. All rights reserved.
               </span>
               {legalLinks.map((link) => (
                 <a

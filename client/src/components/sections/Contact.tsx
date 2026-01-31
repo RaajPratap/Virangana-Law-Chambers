@@ -217,7 +217,7 @@ export const Contact: React.FC = () => {
                 <div className="h-48 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg flex items-center justify-center">
                   <div className="text-center">
                     <MapPin className="w-8 h-8 text-primary mx-auto mb-2" />
-                    <p className="text-primary font-medium">Jhansi Law Associates</p>
+                    <p className="text-primary font-medium">Virangana Law Chambers</p>
                     <p className="text-sm text-text-secondary">Civil Lines, Jhansi</p>
                   </div>
                 </div>

@@ -52,9 +52,9 @@ export const Hero: React.FC = () => {
         
         <h1 
           ref={headlineRef}
-          className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-8 leading-tight"
+          className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-8 "
         >
-          Modern Legal Solutions for a Digital World
+          Modern Legal Solutions <br /> for a Digital World
         </h1>
         
         <p 
@@ -65,7 +65,7 @@ export const Hero: React.FC = () => {
           to deliver exceptional results for individuals and businesses.
         </p>
         
-        <div ref={ctaRef} className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div ref={ctaRef} className="flex flex-col sm:flex-row gap-4 justify-center w-4/5 mx-auto">
           <a href="#contact" className="btn-primary group">
             Schedule a Consultation
             <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />

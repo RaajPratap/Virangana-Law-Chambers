@@ -9,7 +9,6 @@ const caseResults = [
     description: 'Successfully defended 50+ farmers in land acquisition disputes against government authorities, securing fair compensation.',
     result: '₹5 Crore Compensation',
     duration: '2 years',
-    outcome: 'won'
   },
   {
     title: 'Tech Startup Merger',
@@ -17,7 +16,6 @@ const caseResults = [
     description: 'Facilitated merger between two Jhansi-based tech startups, handling all regulatory approvals and compliance.',
     result: '₹12 Crore Deal',
     duration: '8 months',
-    outcome: 'won'
   },
   {
     title: 'Criminal Acquittal',
@@ -25,7 +23,6 @@ const caseResults = [
     description: 'Successfully defended a local businessman falsely accused in a fraud case, proving innocence through evidence.',
     result: 'Full Acquittal',
     duration: '14 months',
-    outcome: 'won'
   },
   {
     title: 'Child Custody',
@@ -33,7 +30,6 @@ const caseResults = [
     description: 'Secured custody rights for a mother in a contentious divorce case, ensuring child welfare.',
     result: 'Custody Granted',
     duration: '10 months',
-    outcome: 'won'
   }
 ];
 

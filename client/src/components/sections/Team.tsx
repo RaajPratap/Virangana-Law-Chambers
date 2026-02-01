@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, Phone, GraduationCap, Linkedin, Award } from 'lucide-react';
+import { Mail, Phone, GraduationCap, Linkedin, Award, Copy } from 'lucide-react';
 import { AnimatedSection } from '../animations/AnimatedSection';
 import { StaggerContainer } from '../animations/StaggerContainer';
 import { RevealLine } from '../animations/RevealLine';
@@ -25,9 +25,9 @@ const attorneys: Attorney[] = [
     experience: '18+ years',
     specialization: ['Civil Litigation', 'Constitutional Law', 'RERA Matters'],
     barCouncil: 'Bar Council of Uttar Pradesh',
-    email: 'rajesh.sharma@viranganalc.com',
-    phone: '+91 94512 34567',
-    image: 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=400&h=500&fit=crop',
+    email: 'rajesh.sharma@vlaw.com',
+    phone: '+91 00000 00000',
+    image: 'https://images.unsplash.com/photo-1701917945635-011592e526bf?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDN8fHxlbnwwfHx8fHw%3D',
     awards: ['Best Civil Lawyer UP 2022', 'Legal Excellence Award']
   },
   {
@@ -37,9 +37,9 @@ const attorneys: Attorney[] = [
     experience: '15+ years',
     specialization: ['Family Law', 'Corporate Law', 'Mediation'],
     barCouncil: 'Bar Council of Uttar Pradesh',
-    email: 'priya.gupta@viranganalc.com',
-    phone: '+91 94512 34568',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=500&fit=crop',
+    email: 'priya.gupta@vlaw.com',
+    phone: '+91 00000 00000',
+    image: 'https://images.unsplash.com/photo-1662104935883-e9dd0619eaba?q=80&w=2340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     awards: ['Women Achiever Award 2023', 'Top Family Lawyer']
   },
   {
@@ -49,9 +49,9 @@ const attorneys: Attorney[] = [
     experience: '10+ years',
     specialization: ['Criminal Defense', 'Cyber Law', 'Bail Matters'],
     barCouncil: 'Bar Council of Uttar Pradesh',
-    email: 'vikram.chauhan@viranganalc.com',
-    phone: '+91 94512 34569',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop',
+    email: 'vikram.chauhan@vlaw.com',
+    phone: '+91 00000 00000',
+    image: 'https://images.unsplash.com/photo-1767164520704-fc2a44498a11?q=80&w=2340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     awards: ['Young Lawyer of the Year 2021']
   },
   {
@@ -61,15 +61,27 @@ const attorneys: Attorney[] = [
     experience: '8+ years',
     specialization: ['Real Estate', 'Property Law', 'Contract Drafting'],
     barCouncil: 'Bar Council of Uttar Pradesh',
-    email: 'ananya.mishra@viranganalc.com',
-    phone: '+91 94512 34570',
-    image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=500&fit=crop',
+    email: 'ananya.mishra@vlaw.com',
+    phone: '+91 00000 00000',
+    image: 'https://images.unsplash.com/photo-1762341120362-54c074c13ca6?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDc5fHx8ZW58MHx8fHx8',
     awards: ['Rising Star Award 2022']
   }
 ];
 
+
 export const Team: React.FC = () => {
   const [selectedAttorney, setSelectedAttorney] = useState<Attorney | null>(null);
+
+    const [copied, setCopied] = useState(false);
+    const handleCopy = async (phone: string) => { 
+    try {
+      await navigator.clipboard.writeText(phone);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
 
   return (
     <section id="team" className="section-padding bg-surface">
@@ -166,6 +178,17 @@ export const Team: React.FC = () => {
                       <div className="flex items-center gap-2 text-text-secondary">
                         <Award className="w-4 h-4" />
                         <span>{selectedAttorney.experience}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-text-secondary">
+                        <Phone className="w-4 h-4" />
+                        <span>{selectedAttorney.phone}</span>
+                        
+                         <button 
+                            onClick={() => handleCopy(selectedAttorney.phone)}
+                        >
+                          {copied ? <p className='px-2 py-1 bg-primary/10 text-primary text-xs rounded' >Copied!</p> : <Copy className="w-4 h-5 inline-block" />} 
+                         </button>
+
                       </div>
                       <div className="flex items-center gap-2 text-text-secondary">
                         <span className="text-xs bg-primary/10 px-2 py-1 rounded">{selectedAttorney.barCouncil}</span>

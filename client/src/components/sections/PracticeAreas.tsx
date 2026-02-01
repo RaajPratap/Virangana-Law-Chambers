@@ -25,20 +25,20 @@ const practiceAreas = [
     services: ['Company Registration', 'Contract Drafting', 'M&A', 'Compliance'],
     stats: '300+ businesses served'
   },
-  {
-    icon: FileText,
-    title: 'Real Estate',
-    description: 'Expert guidance in property transactions, disputes, and RERA matters.',
-    services: ['Property Registration', 'RERA Compliance', 'Title Verification', 'Lease Agreements'],
-    stats: '₹50Cr+ transactions'
-  },
-  {
-    icon: HeartHandshake,
-    title: 'Personal Injury',
-    description: 'Fighting for fair compensation in motor accidents and medical negligence cases.',
-    services: ['Motor Accident Claims', 'Medical Negligence', 'Workplace Injury', 'Insurance Claims'],
-    stats: '₹10Cr+ recovered'
-  },
+  // {
+  //   icon: FileText,
+  //   title: 'Real Estate',
+  //   description: 'Expert guidance in property transactions, disputes, and RERA matters.',
+  //   services: ['Property Registration', 'RERA Compliance', 'Title Verification', 'Lease Agreements'],
+  //   stats: '₹50Cr+ transactions'
+  // },
+  // {
+  //   icon: HeartHandshake,
+  //   title: 'Personal Injury',
+  //   description: 'Fighting for fair compensation in motor accidents and medical negligence cases.',
+  //   services: ['Motor Accident Claims', 'Medical Negligence', 'Workplace Injury', 'Insurance Claims'],
+  //   stats: '₹10Cr+ recovered'
+  // },
   {
     icon: Gavel,
     title: 'Employment Law',
@@ -46,20 +46,20 @@ const practiceAreas = [
     services: ['Wrongful Termination', 'Sexual Harassment', 'Wage Disputes', 'PF/ESI Matters'],
     stats: '200+ cases resolved'
   },
-  {
-    icon: Landmark,
-    title: 'Civil Litigation',
-    description: 'Comprehensive civil legal services including property and contract disputes.',
-    services: ['Property Disputes', 'Money Recovery', 'Specific Performance', 'Injunctions'],
-    stats: '800+ civil cases'
-  },
-  {
-    icon: Briefcase,
-    title: 'Estate Planning',
-    description: 'Securing your legacy through wills, trusts, and succession planning.',
-    services: ['Will Drafting', 'Trust Formation', 'Probate', 'Asset Protection'],
-    stats: '400+ estate plans'
-  }
+  // {
+  //   icon: Landmark,
+  //   title: 'Civil Litigation',
+  //   description: 'Comprehensive civil legal services including property and contract disputes.',
+  //   services: ['Property Disputes', 'Money Recovery', 'Specific Performance', 'Injunctions'],
+  //   stats: '800+ civil cases'
+  // },
+  // {
+  //   icon: Briefcase,
+  //   title: 'Estate Planning',
+  //   description: 'Securing your legacy through wills, trusts, and succession planning.',
+  //   services: ['Will Drafting', 'Trust Formation', 'Probate', 'Asset Protection'],
+  //   stats: '400+ estate plans'
+  // }
 ];
 
 export const PracticeAreas: React.FC = () => {
@@ -95,7 +95,7 @@ export const PracticeAreas: React.FC = () => {
                 </p>
                 
                 <div className="space-y-2 mb-4">
-                  {area.services.slice(0, 3).map((service, idx) => (
+                  {area.services.slice(0, 4).map((service, idx) => (
                     <div key={idx} className="flex items-center gap-2 text-xs text-text-secondary">
                       <div className="w-1 h-1 rounded-full bg-primary flex-shrink-0" />
                       {service}

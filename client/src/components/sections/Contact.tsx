@@ -67,6 +67,10 @@ export const Contact: React.FC = () => {
     
     if (!formData.message.trim()) {
       newErrors.message = 'Please describe your legal matter';
+    } else if (formData.message.trim().length < 10) {
+      newErrors.message = 'Message must be at least 10 characters';
+    } else if (formData.message.trim().length > 2000) {
+      newErrors.message = 'Message cannot exceed 2000 characters';
     }
     
     setErrors(newErrors);
@@ -81,6 +85,7 @@ export const Contact: React.FC = () => {
     setIsSubmitting(true);
     
     try {
+      console.log('Sending data:', formData);
       const response = await fetch(`${config.apiUrl}/contact`, {
         method: 'POST',
         headers: {
@@ -96,14 +101,14 @@ export const Contact: React.FC = () => {
       });
       
       const data = await response.json();
+      console.log('Response:', response.status, data);
       
       if (response.ok && data.success) {
         dispatch(addQuery({
           id: data.data?._id || data.data?.id || Date.now().toString(),
           email: formData.email,
           name: formData.name,
-          practiceArea: formData.practiceArea,
-          submittedAt: new Date().toISOString()
+          practiceArea: formData.practiceArea
         }));
         
         setIsSubmitted(true);

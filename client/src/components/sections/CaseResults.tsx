@@ -1,4 +1,4 @@
-import { Trophy, Users, Clock } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { AnimatedSection } from '../animations/AnimatedSection';
 import { RevealLine } from '../animations/RevealLine';
 

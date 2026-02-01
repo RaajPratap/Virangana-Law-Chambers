@@ -18,7 +18,7 @@ const contactSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Phone number is required'],
     trim: true,
-    match: [/^[0-9\s\-\+\(\)]{10,20}$/, 'Please enter a valid phone number']
+    match: [/^[\d\s\-+()]{10,}$/, 'Please enter a valid phone number']
   },
   message: {
     type: String,
@@ -31,13 +31,14 @@ const contactSchema = new mongoose.Schema({
     type: String,
     trim: true,
     enum: [
-      'Criminal Law',
       'Family Law',
-      'Civil Litigation',
+      'Criminal Defense',
       'Corporate Law',
-      'Property Law',
-      'Consumer Protection',
-      'Documentation',
+      'Real Estate',
+      'Personal Injury',
+      'Employment Law',
+      'Civil Litigation',
+      'Estate Planning',
       'Other'
     ],
     default: 'Other'

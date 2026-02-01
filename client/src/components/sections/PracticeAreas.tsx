@@ -1,6 +1,5 @@
-import { Scale, Shield, Building2, FileText, HeartHandshake, Gavel, Landmark, Briefcase } from 'lucide-react';
+import { Scale, Shield, Building2, Gavel } from 'lucide-react';
 import { AnimatedSection } from '../animations/AnimatedSection';
-import { StaggerContainer } from '../animations/StaggerContainer';
 import { RevealLine } from '../animations/RevealLine';
 
 const practiceAreas = [

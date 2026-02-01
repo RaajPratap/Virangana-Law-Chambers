@@ -1,5 +1,11 @@
+declare global {
+  interface ImportMetaEnv {
+    VITE_API_URL: string;
+  }
+}
+
 export const config = {
-  apiUrl: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  apiUrl: (import.meta as any).env.VITE_API_URL || 'http://localhost:5000/api',
   appName: 'Virangana Law Chambers',
   contact: {
     phone: '+91 9453700142',

@@ -60,7 +60,9 @@ router.post(
   handleValidationErrors,
   async (req, res) => {
     try {
-      console.log('Contact request body:', req.body);
+      console.log('=== CONTACT REQUEST ===');
+      console.log('Headers:', req.headers['content-type']);
+      console.log('Body:', JSON.stringify(req.body, null, 2));
       const { name, email, phone, message, practiceArea } = req.body;
 
       const contact = await Contact.create({

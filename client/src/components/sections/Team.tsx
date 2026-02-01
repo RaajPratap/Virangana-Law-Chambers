@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, Phone, GraduationCap, Linkedin, Award, Copy } from 'lucide-react';
+import { Mail, Phone, GraduationCap, Award, Copy } from 'lucide-react';
 import { AnimatedSection } from '../animations/AnimatedSection';
 import { StaggerContainer } from '../animations/StaggerContainer';
 import { RevealLine } from '../animations/RevealLine';

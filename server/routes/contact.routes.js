@@ -7,6 +7,8 @@ const router = express.Router();
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    console.log('Validation failed for:', req.body);
+    console.log('Validation errors:', errors.array());
     return res.status(400).json({
       success: false,
       message: 'Validation failed',
@@ -34,7 +36,7 @@ router.post(
     body('phone')
       .trim()
       .notEmpty().withMessage('Phone number is required')
-      .matches(/^[0-9\s\-\+\(\)]{10,20}$/).withMessage('Please enter a valid phone number'),
+      .matches(/^[\d\s\-+()]{10,}$/).withMessage('Please enter a valid phone number'),
     body('message')
       .trim()
       .notEmpty().withMessage('Message is required')
@@ -44,19 +46,21 @@ router.post(
       .optional()
       .trim()
       .isIn([
-        'Criminal Law',
         'Family Law',
-        'Civil Litigation',
+        'Criminal Defense',
         'Corporate Law',
-        'Property Law',
-        'Consumer Protection',
-        'Documentation',
+        'Real Estate',
+        'Personal Injury',
+        'Employment Law',
+        'Civil Litigation',
+        'Estate Planning',
         'Other'
       ]).withMessage('Please select a valid practice area')
   ],
   handleValidationErrors,
   async (req, res) => {
     try {
+      console.log('Contact request body:', req.body);
       const { name, email, phone, message, practiceArea } = req.body;
 
       const contact = await Contact.create({
@@ -79,6 +83,7 @@ router.post(
         }
       });
     } catch (error) {
+      console.error('Contact route error:', error);
       res.status(500).json({
         success: false,
         message: 'Failed to submit your query. Please try again.',
